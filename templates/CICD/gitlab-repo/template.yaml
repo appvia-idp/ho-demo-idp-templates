@@ -1,0 +1,101 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: gitlab-repo
+  title: Create GitLab Repository
+  description: Creates a new GitLab repository in a tenant's group and registers it in the catalog
+  tags:
+    - tenant
+    - gitlab
+    - repository
+spec:
+  owner: group:default/platform
+  type: website
+
+  parameters:
+    - title: Repository Details
+      required:
+        - repoName
+        - tenantId
+      properties:
+        tenantId:
+          title: Tenant
+          description: Your tenant group (pre-filled from your membership)
+          type: string
+          enum:
+            - tenant-a
+            - tenant-b
+          enumNames:
+            - Tenant A
+            - Tenant B
+          ui:field: TenantPicker
+        repoName:
+          title: Repository Name
+          description: Name for the new GitLab repository (lowercase, hyphens allowed)
+          type: string
+          pattern: '^[a-z0-9][a-z0-9-]*$'
+          ui:placeholder: my-repo
+        repoTitle:
+          title: Display Title
+          description: Human-readable title for the catalog
+          type: string
+          ui:placeholder: My Repository
+        description:
+          title: Description
+          description: Brief description of the repository
+          type: string
+          default: GitLab repository
+          ui:widget: textarea
+          ui:placeholder: A GitLab repository for...
+
+  steps:
+    - id: fetch
+      name: Fetch Skeleton
+      action: fetch:plain
+      input:
+        url: ./skeleton
+
+    - id: catalog
+      name: Write catalog-info.yaml
+      action: catalog:write
+      input:
+        filePath: catalog-info.yaml
+        entity:
+          apiVersion: backstage.io/v1alpha1
+          kind: Component
+          metadata:
+            name: ${{ parameters.repoName }}
+            title: ${{ parameters.repoTitle or parameters.repoName }}
+            description: ${{ parameters.description or 'GitLab repository' }}
+            annotations:
+              gitlab.com/project-slug: ${{ parameters.tenantId }}/${{ parameters.repoName }}
+            links:
+              - url: https://gitlab.com/${{ parameters.tenantId }}/${{ parameters.repoName }}
+                title: GitLab Repository
+                icon: repository
+          spec:
+            type: gitlab-repository
+            lifecycle: experimental
+            owner: group:default/${{ parameters.tenantId }}
+
+    - id: publish
+      name: Publish to GitLab
+      action: publish:gitlab
+      input:
+        repoUrl: gitlab.com?owner=${{ parameters.tenantId }}&repo=${{ parameters.repoName }}
+        defaultBranch: main
+        sourcePath: .
+        settings:
+          description: ${{ parameters.description }}
+
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        catalogInfoUrl: https://gitlab.com/${{ parameters.tenantId }}/${{ parameters.repoName }}/blob/main/catalog-info.yaml
+        optional: true
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}

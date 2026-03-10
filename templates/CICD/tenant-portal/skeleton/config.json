@@ -1,0 +1,10 @@
+{
+  "tenant": "{{ values.tenantId }}",
+  "title": "{{ values.title }}",
+  "theme": {
+    "primaryColor": "#1976d2",
+    "headerBackground": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+  },
+  "quickLinks": [],
+  "announcements": []
+}

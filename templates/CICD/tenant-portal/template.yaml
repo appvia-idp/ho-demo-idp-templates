@@ -1,0 +1,85 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: tenant-portal
+  title: Create Tenant Portal
+  description: Creates a new tenant portal with a GitLab repo and registers it in the catalog
+  tags:
+    - tenant
+    - gitlab
+spec:
+  owner: group:default/tenant-a
+  type: website
+
+  parameters:
+    - title: Tenant Details
+      required:
+        - tenantId
+        - title
+        - description
+        - gitlabOwner
+      properties:
+        tenantId:
+          title: Tenant ID
+          description: Unique identifier (e.g. tenant-c, tenant-d). Use lowercase and hyphens.
+          type: string
+          pattern: '^tenant-[a-z0-9-]+$'
+          ui:placeholder: tenant-c
+        title:
+          title: Display Title
+          description: Portal title shown in the UI
+          type: string
+          ui:placeholder: My Team Portal
+        description:
+          title: Description
+          description: Brief description of the tenant
+          type: string
+          ui:widget: textarea
+          ui:placeholder: |
+            Welcome to our team portal.
+            This team manages...
+        gitlabOwner:
+          title: GitLab Owner
+          description: GitLab username or group path (e.g. richcto or mygroup/subgroup)
+          type: string
+          ui:placeholder: richcto
+        gitlabHost:
+          title: GitLab Host
+          description: GitLab instance host (leave blank for gitlab.com)
+          type: string
+          default: gitlab.com
+          ui:placeholder: gitlab.com
+
+  steps:
+    - id: fetch
+      name: Fetch Template
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          tenantId: ${{ parameters.tenantId }}
+          title: ${{ parameters.title }}
+          description: ${{ parameters.description }}
+          entityName: ${{ parameters.tenantId }}-portal
+
+    - id: publish
+      name: Publish to GitLab
+      action: publish:gitlab
+      input:
+        repoUrl: ${{ parameters.gitlabHost }}?owner=${{ parameters.gitlabOwner }}&repo=${{ parameters.tenantId }}
+        defaultBranch: main
+        sourcePath: .
+        settings:
+          description: ${{ parameters.description }}
+
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        catalogInfoUrl: https://${{ parameters.gitlabHost }}/${{ parameters.gitlabOwner }}/${{ parameters.tenantId }}/-/blob/main/catalog-info.yaml
+        optional: true
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}

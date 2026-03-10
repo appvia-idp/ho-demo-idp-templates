@@ -1,0 +1,74 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: modify-artifactory-repo
+  title: Modify Artifactory Repository
+  description: Updates an existing Artifactory repository (description). Overwrites config in artifactory-config and triggers terraform plan/apply.
+  tags:
+    - artifactory
+    - repository
+    - day-two
+    - modify
+spec:
+  # Owned by platform. Hidden from Create Component view via templateFilter (tag: day-two).
+  # Only accessible via the Modify button on artifactory-repository entity pages.
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Repository Configuration
+      required:
+        - repoName
+        - description
+      properties:
+        repoName:
+          title: Repository Name
+          description: Name of the Artifactory repository (read-only, from catalog)
+          type: string
+          ui:readonly: true
+        description:
+          title: Description
+          description: New description for the Artifactory repository
+          type: string
+          ui:widget: textarea
+          ui:placeholder: Repository for storing...
+
+  steps:
+    - id: fetch
+      name: Fetch Config
+      action: artifactory:config:write
+      input:
+        repoName: ${{ parameters.repoName }}
+        description: ${{ parameters.description }}
+
+    - id: push
+      name: Update Config in Artifactory Config Repo
+      action: gitlab:repo:push
+      input:
+        repoUrl: gitlab.com?owner=lab-group6362810&repo=artifactory-config
+        branchName: main
+        commitMessage: "Modify Artifactory repository ${{ parameters.repoName }} - update description"
+        sourcePath: repo-config
+        targetPath: repositories/${{ parameters.repoName }}
+        commitAction: update
+
+    - id: trigger
+      name: Trigger Deployment Pipeline
+      action: gitlab:pipeline:trigger:api
+      input:
+        repoUrl: gitlab.com?owner=lab-group6362810&repo=artifactory-config
+        branch: main
+
+    - id: register
+      name: Refresh Catalog
+      action: catalog:register
+      input:
+        catalogInfoUrl: https://gitlab.com/lab-group6362810/artifactory-config/-/blob/main/repositories/${{ parameters.repoName }}/catalog-info.yaml
+        optional: true
+
+  output:
+    links:
+      - title: Artifactory Config Repo
+        url: https://gitlab.com/lab-group6362810/artifactory-config
+      - title: Pipeline
+        url: ${{ steps.trigger.output.pipelineUrl }}

@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: {{ values.entityName }}
+  title: {{ values.title }}
+  description: |
+    {{ values.description }}
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://gitlab.com
+      title: GitLab
+      icon: repository
+
+spec:
+  owner: group:default/{{ values.tenantId }}

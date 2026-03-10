@@ -1,0 +1,40 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: tenant-portal-destroy
+  title: Destroy Tenant Portal
+  description: Instructions for removing a tenant portal from the catalog and GitLab
+  tags:
+    - tenant
+    - gitlab
+    - destroy
+spec:
+  owner: group:default/tenant-a
+  type: website
+
+  parameters:
+    - title: Tenant to Destroy
+      required:
+        - entityRef
+      properties:
+        entityRef:
+          title: Entity Reference
+          description: The catalog entity to remove (e.g. system:default/tenant-c-portal)
+          type: string
+          ui:placeholder: system:default/tenant-c-portal
+        projectPath:
+          title: GitLab Project Path
+          description: GitLab project path to delete (e.g. richcto/tenant-c)
+          type: string
+          ui:placeholder: richcto/tenant-c
+
+  steps:
+    - id: instructions
+      name: Destroy Instructions
+      action: debug:log
+      input:
+        message: |
+          To destroy tenant ${{ parameters.entityRef }}:
+          1. Catalog: In Backstage, go to the entity page, click "..." menu → "Unregister entity"
+          2. GitLab: Delete the project at https://gitlab.com/${{ parameters.projectPath }} (Settings → General → Advanced → Delete project)
+          3. Run ./build-docs.sh to refresh TechDocs cache

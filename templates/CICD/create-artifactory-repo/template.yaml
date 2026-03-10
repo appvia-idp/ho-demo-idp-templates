@@ -1,0 +1,76 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: create-artifactory-repo
+  title: Create Artifactory Repository
+  description: Creates a new Artifactory repository by writing config to artifactory-config, triggering the deployment pipeline, and registering in the catalog
+  tags:
+    - artifactory
+    - repository
+    - gitlab
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Repository Details
+      required:
+        - repoName
+      properties:
+        repoName:
+          title: Repository Name
+          description: Name for the Artifactory repository (lowercase, hyphens allowed)
+          type: string
+          pattern: '^[a-z0-9][a-z0-9-]*$'
+          ui:placeholder: my-artifactory-repo
+        description:
+          title: Description
+          description: Optional description for the Artifactory repository
+          type: string
+          default: ""
+          ui:widget: textarea
+          ui:placeholder: Repository for storing... (leave blank for default)
+
+  steps:
+    - id: fetch
+      name: Fetch Config Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          repoName: ${{ parameters.repoName }}
+          description: "${{ parameters.description || 'Repository created via Backstage template: ' + parameters.repoName }}"
+          artifactoryConfigOwner: lab-group6362810
+
+    - id: push
+      name: Push Config to Artifactory Config Repo
+      action: gitlab:repo:push
+      input:
+        repoUrl: gitlab.com?owner=lab-group6362810&repo=artifactory-config
+        branchName: main
+        commitMessage: "Add Artifactory repository ${{ parameters.repoName }}"
+        sourcePath: repo-config
+        targetPath: repositories/${{ parameters.repoName }}
+        commitAction: create
+
+    - id: trigger
+      name: Trigger Deployment Pipeline
+      action: gitlab:pipeline:trigger:api
+      input:
+        repoUrl: gitlab.com?owner=lab-group6362810&repo=artifactory-config
+        branch: main
+        # REPOSITORY_NAME not passed - pipeline auto-detects from commit (workaround for GitLab variable permission restriction)
+
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        catalogInfoUrl: https://gitlab.com/lab-group6362810/artifactory-config/-/blob/main/repositories/${{ parameters.repoName }}/catalog-info.yaml
+        optional: true
+
+  output:
+    links:
+      - title: Artifactory Config Repo
+        url: https://gitlab.com/lab-group6362810/artifactory-config
+      - title: Pipeline
+        url: ${{ steps.trigger.output.pipelineUrl }}

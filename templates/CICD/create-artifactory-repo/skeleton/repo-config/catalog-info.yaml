@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.repoName }}
+  title: ${{ values.repoName }}
+  description: Artifactory repository created via Backstage template
+  annotations:
+    backstage.io/source-location: url:https://gitlab.com/${{ values.artifactoryConfigOwner }}/artifactory-config/-/blob/main/repositories/${{ values.repoName }}/catalog-info.yaml
+  links:
+    - url: https://gitlab.com/${{ values.artifactoryConfigOwner }}/artifactory-config/-/pipelines
+      title: Deployment Pipelines
+      icon: build
+spec:
+  type: artifactory-repository
+  lifecycle: experimental
+  owner: group:default/platform

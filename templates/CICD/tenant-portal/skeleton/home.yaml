@@ -1,0 +1,47 @@
+# Home page configuration - loaded from tenant repo to drive the landing page.
+# Customize title, description, services, quickLinks, and announcements for your team.
+
+title: "{{ values.title }}"
+description: |
+  {{ values.description }}
+
+welcomeMessage: Welcome to the team portal
+
+quickLinks:
+  - title: Slack
+    url: https://slack.com
+    icon: slack
+  - title: GitLab
+    url: https://gitlab.com
+    icon: gitlab
+  - title: Microsoft Teams
+    url: https://teams.microsoft.com
+    icon: teams
+  - title: Outlook
+    url: https://outlook.com
+    icon: outlook
+  - title: Wiki
+    url: https://example.com/{{ values.tenantId }}/wiki
+    icon: book
+  - title: Support
+    url: https://example.com/{{ values.tenantId }}/support
+    icon: help
+  - title: CI/CD
+    url: https://example.com/{{ values.tenantId }}/pipelines
+    icon: build
+
+services:
+  - title: Service Catalog
+    description: Browse and discover services owned by your team
+    url: /catalog
+    icon: apps
+  - title: Documentation
+    description: Team docs and TechDocs
+    url: /docs
+    icon: menu_book
+  - title: Create Component
+    description: Create new services from templates
+    url: /create
+    icon: add_circle
+
+announcements: []

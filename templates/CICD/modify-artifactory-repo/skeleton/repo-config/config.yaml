@@ -1,0 +1,3 @@
+# Artifactory repository configuration - traceability of what has been created/destroyed
+repository_name: ${{ values.repoName }}
+description: ${{ values.description }}

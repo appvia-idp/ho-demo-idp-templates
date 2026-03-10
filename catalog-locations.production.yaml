@@ -1,0 +1,22 @@
+catalog:
+  locations:
+    - type: file
+      target: ./templates/CICD/create-artifactory-repo/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ./templates/CICD/gitlab-repo/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ./templates/CICD/modify-artifactory-repo/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ./templates/CICD/tenant-portal/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ./templates/CICD/tenant-portal-destroy/template.yaml
+      rules:
+        - allow: [Template]
